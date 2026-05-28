@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citas</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #ffd6e7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #d63384;
+            margin-bottom: 25px;
+            font-size: 40px;
+        }
+
+        .carousel {
+            position: relative;
+            width: 100%;
+            height: 450px;
+            overflow: hidden;
+            border-radius: 25px;
+            background: white;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .carousel img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .buttons {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+            padding: 0 15px;
+        }
+
+        .buttons button {
+            background: #ff69b4;
+            border: none;
+            color: white;
+            font-size: 24px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .buttons button:hover {
+            background: #ff1493;
+        }
+
+        .box {
+            margin-top: 30px;
+            background: white;
+            border-radius: 25px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+        }
+
+        .box h2 {
+            color: #d63384;
+            margin-bottom: 20px;
+        }
+
+        .box-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .box-buttons button {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .btn1 {
+            background: #ff69b4;
+            color: white;
+        }
+
+        .btn1:hover {
+            background: #ff1493;
+        }
+
+        .btn2 {
+            background: #ffc0cb;
+            color: #8b005d;
+        }
+
+        .btn2:hover {
+            background: #ff9fba;
+        }
+        /* Nuevo: estilos para calendario y lista de opciones */
+        .box-content {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .calendar-widget,
+        .options-list {
+            flex: 1;
+            min-width: 240px;
+            text-align: left;
+        }
+
+        .calendar-widget label {
+            display: block;
+            font-weight: 600;
+            color: #8b005d;
+            margin-bottom: 8px;
+        }
+
+        .calendar-widget input[type="date"] {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid #eee;
+            background: #fff0f6;
+            color: #8b005d;
+        }
+
+        #selectedDate {
+            margin-top: 20px;
+            color: #8b005d;
+            font-weight: 600;
+        }
+
+        .options-list ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-item label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            border: 1px solid #f1f1f1;
+        }
+
+        .option-item.selected label {
+            background: #ffe6f2;
+            border-color: #ffb6d1;
+        }
+
+        .option-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #d63384;
+        }
+
+        .selected-list {
+            margin-top: 12px;
+            color: #8b005d;
+            font-weight: 600;
+        }
+
+        .options-toggle {
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid #f1f1f1;
+            background: #fff;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: #8b005d;
+        }
+
+        .options-toggle.active {
+            background: #fff0f6;
+            border-color: #ffb6d1;
+        }
+
+        .options-panel {
+            margin-top: 10px;
+            display: none;
+            max-height: 160px; /* altura fija con scroll */
+            overflow: auto;
+            padding-right: 6px;
+        }
+
+        .options-panel.open { display: block; }
+
+        /* Scrollbar styling */
+        .options-panel::-webkit-scrollbar { width: 8px; }
+        .options-panel::-webkit-scrollbar-track { background: transparent; }
+        .options-panel::-webkit-scrollbar-thumb { background: #ffb6d1; border-radius: 8px; }
+
+        .reserve-btn {
+            margin-top: 14px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            border: none;
+            background: #ff69b4;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .reservation-message {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #ffd6e7; /* mismo color que la página */
+            color: #8b005d;
+            font-weight: 600;
+            display: none;
+        }
+
+        @media (max-width: 700px) {
+            .box-content { flex-direction: column; }
+            .buttons { padding: 0 8px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Citas</h1>
+
+    <div class="carousel">
+        <img id="slide" src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1200&auto=format&fit=crop" alt="Imagen">
+
+        <div class="buttons">
+            <button onclick="anterior()">❮</button>
+            <button onclick="siguiente()">❯</button>
+        </div>
+    </div>
+
+    <div class="box">
+        <h2>Selecciona fecha y opciones</h2>
+
+        <div class="box-content">
+            <div class="calendar-widget">
+                <label for="datePicker">Calendario</label>
+                <input type="date" id="datePicker">
+                <div id="selectedDate">Ninguna</div>
+            </div>
+
+            <div class="options-list">
+                <div id="optionsToggle" class="options-toggle">Seleccionar opciones <span id="caret">▾</span></div>
+                <div id="optionsPanel" class="options-panel">
+                    <ul>
+                        <li class="option-item"><label><input type="checkbox" class="option-checkbox" data-label="Opción A"> Opción A</label></li>
+                        <li class="option-item"><label><input type="checkbox" class="option-checkbox" data-label="Opción B"> Opción B</label></li>
+                        <li class="option-item"><label><input type="checkbox" class="option-checkbox" data-label="Opción C"> Opción C</label></li>
+                        <li class="option-item"><label><input type="checkbox" class="option-checkbox" data-label="Opción D"> Opción D</label></li>
+                        <li class="option-item"><label><input type="checkbox" class="option-checkbox" data-label="Opción E"> Opción E</label></li>
+                    </ul>
+                </div>
+
+                <div class="selected-list">Seleccionadas: <span id="selectedList">Ninguna</span></div>
+                <button id="reserveBtn" class="reserve-btn">Reservar cita</button>
+                <div id="reservationMessage" class="reservation-message"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const imagenes = [
+        "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1200&auto=format&fit=crop"
+    ];
+
+    let indice = 0;
+
+    function mostrarImagen() {
+        document.getElementById('slide').src = imagenes[indice];
+    }
+
+    function siguiente() {
+        indice = (indice + 1) % imagenes.length;
+        mostrarImagen();
+    }
+
+    function anterior() {
+        indice = (indice - 1 + imagenes.length) % imagenes.length;
+        mostrarImagen();
+    }
+
+    // --- Fecha y opciones seleccionables (mejor manejo de fechas y panel desplegable) ---
+    const datePicker = document.getElementById('datePicker');
+    const selectedDateDiv = document.getElementById('selectedDate');
+    const selectedListSpan = document.getElementById('selectedList');
+    const optionsToggle = document.getElementById('optionsToggle');
+    const optionsPanel = document.getElementById('optionsPanel');
+
+    function formatDate(d) {
+        if (!d || isNaN(d.getTime())) return 'Ninguna';
+        const opts = { year: 'numeric', month: 'long', day: 'numeric' };
+        return d.toLocaleDateString('es-ES', opts);
+    }
+
+    function toLocalISODate(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function parseDateFromInput(v) {
+        if (!v) return null;
+        const parts = v.split('-').map(Number);
+        if (parts.length !== 3) return null;
+        return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    if (datePicker) {
+        datePicker.value = toLocalISODate(new Date());
+        selectedDateDiv.textContent = formatDate(parseDateFromInput(datePicker.value));
+
+        datePicker.addEventListener('input', (e) => {
+            const v = e.target.value;
+            selectedDateDiv.textContent = v ? formatDate(parseDateFromInput(v)) : 'Ninguna';
+        });
+    }
+
+    function updateSelectedList() {
+        const checkboxes = document.querySelectorAll('.option-checkbox');
+        const selected = [];
+        checkboxes.forEach(cb => {
+            const li = cb.closest('li');
+            if (cb.checked) {
+                selected.push(cb.dataset.label || cb.nextSibling?.textContent?.trim());
+                if (li) li.classList.add('selected');
+            } else {
+                if (li) li.classList.remove('selected');
+            }
+        });
+        selectedListSpan.textContent = selected.length ? selected.join(', ') : 'Ninguna';
+    }
+
+    document.querySelectorAll('.option-checkbox').forEach(cb => cb.addEventListener('change', updateSelectedList));
+
+    // Inicializar lista por si hay checkboxes con estado por defecto
+    updateSelectedList();
+
+    // Toggle del panel de opciones
+    if (optionsToggle && optionsPanel) {
+        optionsToggle.addEventListener('click', () => {
+            const open = optionsPanel.classList.toggle('open');
+            optionsPanel.style.display = open ? 'block' : 'none';
+            optionsToggle.classList.toggle('active', open);
+            document.getElementById('caret').textContent = open ? '▴' : '▾';
+        });
+    }
+
+    // --- Reservar cita ---
+    const reserveBtn = document.getElementById('reserveBtn');
+    const reservationMessage = document.getElementById('reservationMessage');
+
+    if (reserveBtn) {
+        reserveBtn.addEventListener('click', () => {
+            const date = parseDateFromInput(datePicker?.value);
+            const dateStr = date ? formatDate(date) : 'Ninguna';
+            const selectedTextRaw = selectedListSpan ? selectedListSpan.textContent : '';
+            const selectedText = selectedTextRaw === 'Ninguna' || !selectedTextRaw ? 'sin opciones seleccionadas' : selectedTextRaw;
+            const msg = `Su cita fue reservada el día ${dateStr} y es ${selectedText}. Favor tomarle captura y pasarselo a war<3`;
+
+            // Mostrar solo inline con encabezado "Reserva"
+            if (reservationMessage) {
+                reservationMessage.innerHTML = `<div style="font-size:14px; font-weight:800; margin-bottom:6px;">Reserva</div><div>${msg}</div>`;
+                reservationMessage.style.display = 'block';
+                reservationMessage.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
